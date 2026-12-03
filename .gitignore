@@ -1,0 +1,20 @@
+# dependencies
+node_modules/
+
+# build outputs
+dist/
+build/
+
+# environment files — NEVER commit these
+.env
+.env.*
+
+# Prisma generated client (regenerated during build)
+/api/node_modules/.prisma/
+/api/prisma/migrations/dev.db*
+
+# logs
+*.log
+
+# OS files
+.DS_Store
