@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  COMMUNITY
+  ADMIN
+}
+
+enum WaterStatus {
+  WORKING
+  BROKEN
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(COMMUNITY)
+  reports      Report[]
+  createdAt    DateTime @default(now())
+}
+
+model WaterPoint {
+  id        Int      @id @default(autoincrement())
+  name      String
+  type      String
+  latitude  Float
+  longitude Float
+  ward      String
+  reports   Report[]
+  createdAt DateTime @default(now())
+}
+
+model Report {
+  id           Int         @id @default(autoincrement())
+  status       WaterStatus
+  note         String?
+  user         User        @relation(fields: [userId], references: [id])
+  userId       Int
+  waterPoint   WaterPoint  @relation(fields: [waterPointId], references: [id])
+  waterPointId Int
+  createdAt    DateTime    @default(now())
+}
