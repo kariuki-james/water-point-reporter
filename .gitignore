@@ -8,10 +8,10 @@ build/
 # environment files — NEVER commit these
 .env
 .env.*
+!.env.example
 
-# Prisma generated client (regenerated during build)
-/api/node_modules/.prisma/
-/api/prisma/migrations/dev.db*
+# Prisma generated client (regenerated during install/build)
+/api/src/generated/prisma/
 
 # logs
 *.log
