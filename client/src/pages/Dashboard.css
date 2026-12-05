@@ -64,6 +64,14 @@
   background: #cbd5e1;
 }
 
+.dashboard__map {
+  margin-bottom: 1rem;
+  overflow: hidden;
+  background: #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 8%);
+}
+
 .dashboard__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -153,6 +161,12 @@
 .dashboard-card__reported {
   margin: 0;
   color: #475569;
+  font-size: 0.85rem;
+}
+
+.dashboard-card__confidence-line {
+  margin: 0;
+  color: #334155;
   font-size: 0.85rem;
 }
 
