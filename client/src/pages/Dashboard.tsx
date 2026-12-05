@@ -7,28 +7,15 @@ import {
 import { isAxiosError } from 'axios'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
+import WaterPointsMap, {
+  type WaterPoint,
+} from '../components/WaterPointsMap'
 import { useRole } from '../hooks/useRole'
 import { timeAgo } from '../lib/timeAgo'
 import { useAuth } from '../useAuth'
 import './Dashboard.css'
 
 type ReportStatus = 'WORKING' | 'BROKEN'
-type ConfidenceTier = 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN'
-
-interface WaterPoint {
-  id: number
-  name: string
-  type: string
-  ward: string
-  latitude: number
-  longitude: number
-  latestStatus: ReportStatus | null
-  latestReportedAt: string | null
-  confidence: {
-    score: number | null
-    tier: ConfidenceTier
-  }
-}
 
 interface Report {
   id: number
@@ -79,6 +66,11 @@ function statusDotClass(status: ReportStatus | null) {
     return 'dashboard-card__dot dashboard-card__dot--broken'
   }
   return 'dashboard-card__dot'
+}
+
+function focusWaterPoint(id: number) {
+  const card = document.getElementById(`water-point-card-${id}`)
+  card?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
 }
 
 export default function Dashboard() {
@@ -231,171 +223,196 @@ export default function Dashboard() {
       ) : waterPoints.length === 0 ? (
         <p>No water points found.</p>
       ) : (
-        <section className='dashboard__grid'>
-          {waterPoints.map((waterPoint) => {
-            const cardFeedback = feedback[waterPoint.id]
+        <>
+          <div
+            className='dashboard__map'
+            style={{ height: 400, width: '100%' }}
+          >
+            <WaterPointsMap
+              points={waterPoints}
+              onSelect={focusWaterPoint}
+            />
+          </div>
+          <section className='dashboard__grid'>
+            {waterPoints.map((waterPoint) => {
+              const cardFeedback = feedback[waterPoint.id]
 
-            return (
-              <article key={waterPoint.id} className='dashboard-card'>
-                <div className='dashboard-card__header'>
-                  <div>
-                    <h2>{waterPoint.name}</h2>
-                    <p className='dashboard-card__meta'>
-                      <span>{waterPoint.type}</span>
-                      <span> · </span>
-                      <span>{waterPoint.ward}</span>
-                    </p>
-                  </div>
-                  <span
-                    className={`dashboard-card__confidence dashboard-card__confidence--${waterPoint.confidence.tier.toLowerCase()}`}
-                  >
-                    {waterPoint.confidence.tier}
-                  </span>
-                </div>
-
-                <div className='dashboard-card__status'>
-                  <span
-                    className={statusDotClass(waterPoint.latestStatus)}
-                    role='img'
-                    aria-label={`Status: ${waterPoint.latestStatus ?? 'unknown'}`}
-                  />
-                  <span className='dashboard-card__status-label'>
-                    {waterPoint.latestStatus ?? 'No status'}
-                  </span>
-                </div>
-
-                <p className='dashboard-card__reported'>
-                  {waterPoint.latestReportedAt
-                    ? `Last reported: ${timeAgo(waterPoint.latestReportedAt)}`
-                    : 'No reports yet'}
-                </p>
-
-                <div className='dashboard-card__actions'>
-                  <button
-                    type='button'
-                    className='dashboard__button'
-                    onClick={() => openReportForm(waterPoint.id)}
-                  >
-                    Report status
-                  </button>
-                  <button
-                    type='button'
-                    className='dashboard__button dashboard__button--secondary'
-                    onClick={() => toggleHistory(waterPoint.id)}
-                  >
-                    History
-                  </button>
-                </div>
-
-                {cardFeedback && (
-                  <p
-                    role={cardFeedback.kind === 'error' ? 'alert' : 'status'}
-                    className={
-                      cardFeedback.kind === 'error'
-                        ? 'dashboard-card__feedback error'
-                        : 'dashboard-card__feedback dashboard-card__feedback--success'
-                    }
-                  >
-                    {cardFeedback.message}
-                  </p>
-                )}
-
-                {reportingId === waterPoint.id && (
-                  <form
-                    className='dashboard-report-form'
-                    onSubmit={(event) =>
-                      void handleSubmitReport(event, waterPoint.id)
-                    }
-                  >
-                    <fieldset className='dashboard-report-form__statuses'>
-                      <legend>Status</legend>
-                      <label className='dashboard-report-form__radio'>
-                        <input
-                          type='radio'
-                          name={`status-${waterPoint.id}`}
-                          value='WORKING'
-                          checked={reportStatus === 'WORKING'}
-                          onChange={() => setReportStatus('WORKING')}
-                        />
-                        WORKING
-                      </label>
-                      <label className='dashboard-report-form__radio'>
-                        <input
-                          type='radio'
-                          name={`status-${waterPoint.id}`}
-                          value='BROKEN'
-                          checked={reportStatus === 'BROKEN'}
-                          onChange={() => setReportStatus('BROKEN')}
-                        />
-                        BROKEN
-                      </label>
-                    </fieldset>
-
-                    <label htmlFor={`report-note-${waterPoint.id}`}>
-                      Note (optional)
-                    </label>
-                    <textarea
-                      id={`report-note-${waterPoint.id}`}
-                      maxLength={500}
-                      rows={3}
-                      value={note}
-                      onChange={(event) => setNote(event.target.value)}
-                    />
-
-                    <div className='dashboard-report-form__actions'>
-                      <button type='submit' disabled={submitting}>
-                        {submitting ? 'Submitting...' : 'Submit report'}
-                      </button>
-                      <button
-                        type='button'
-                        className='dashboard__button dashboard__button--secondary'
-                        onClick={() => setReportingId(null)}
-                        disabled={submitting}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </form>
-                )}
-
-                {historyId === waterPoint.id && (
-                  <section className='dashboard-history'>
-                    <h3>Last 20 reports</h3>
-                    {historyLoading ? (
-                      <p>Loading history...</p>
-                    ) : historyError ? (
-                      <p role='alert' className='error'>
-                        {historyError}
+              return (
+                <article
+                  key={waterPoint.id}
+                  id={`water-point-card-${waterPoint.id}`}
+                  className='dashboard-card'
+                >
+                  <div className='dashboard-card__header'>
+                    <div>
+                      <h2>{waterPoint.name}</h2>
+                      <p className='dashboard-card__meta'>
+                        <span>{waterPoint.type}</span>
+                        <span> · </span>
+                        <span>{waterPoint.ward}</span>
                       </p>
-                    ) : history.length === 0 ? (
-                      <p>No reports yet.</p>
-                    ) : (
-                      <ul className='dashboard-history__list'>
-                        {history.map((report) => (
-                          <li key={report.id} className='dashboard-history__item'>
-                            <div className='dashboard-history__meta'>
-                              <span
-                                className={`dashboard-history__status dashboard-history__status--${report.status.toLowerCase()}`}
-                              >
-                                {report.status}
-                              </span>
-                              <span>{timeAgo(report.createdAt)}</span>
-                            </div>
-                            {report.note && (
-                              <p className='dashboard-history__note'>
-                                {report.note}
-                              </p>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </section>
-                )}
-              </article>
-            )
-          })}
-        </section>
+                    </div>
+                    <span
+                      className={`dashboard-card__confidence dashboard-card__confidence--${waterPoint.confidence.tier.toLowerCase()}`}
+                    >
+                      {waterPoint.confidence.tier}
+                    </span>
+                  </div>
+
+                  <div className='dashboard-card__status'>
+                    <span
+                      className={statusDotClass(waterPoint.latestStatus)}
+                      role='img'
+                      aria-label={`Status: ${waterPoint.latestStatus ?? 'unknown'}`}
+                    />
+                    <span className='dashboard-card__status-label'>
+                      {waterPoint.latestStatus ?? 'No status'}
+                    </span>
+                  </div>
+
+                  <p className='dashboard-card__reported'>
+                    {waterPoint.latestReportedAt
+                      ? `Last reported: ${timeAgo(waterPoint.latestReportedAt)}`
+                      : 'No reports yet'}
+                  </p>
+
+                  <p className='dashboard-card__confidence-line'>
+                    Confidence:{' '}
+                    {waterPoint.confidence.score === null
+                      ? 'No reports yet'
+                      : `${waterPoint.confidence.tier} (${waterPoint.confidence.score.toFixed(2)})`}
+                  </p>
+
+                  <div className='dashboard-card__actions'>
+                    <button
+                      type='button'
+                      className='dashboard__button'
+                      onClick={() => openReportForm(waterPoint.id)}
+                    >
+                      Report status
+                    </button>
+                    <button
+                      type='button'
+                      className='dashboard__button dashboard__button--secondary'
+                      onClick={() => toggleHistory(waterPoint.id)}
+                    >
+                      History
+                    </button>
+                  </div>
+
+                  {cardFeedback && (
+                    <p
+                      role={cardFeedback.kind === 'error' ? 'alert' : 'status'}
+                      className={
+                        cardFeedback.kind === 'error'
+                          ? 'dashboard-card__feedback error'
+                          : 'dashboard-card__feedback dashboard-card__feedback--success'
+                      }
+                    >
+                      {cardFeedback.message}
+                    </p>
+                  )}
+
+                  {reportingId === waterPoint.id && (
+                    <form
+                      className='dashboard-report-form'
+                      onSubmit={(event) =>
+                        void handleSubmitReport(event, waterPoint.id)
+                      }
+                    >
+                      <fieldset className='dashboard-report-form__statuses'>
+                        <legend>Status</legend>
+                        <label className='dashboard-report-form__radio'>
+                          <input
+                            type='radio'
+                            name={`status-${waterPoint.id}`}
+                            value='WORKING'
+                            checked={reportStatus === 'WORKING'}
+                            onChange={() => setReportStatus('WORKING')}
+                          />
+                          WORKING
+                        </label>
+                        <label className='dashboard-report-form__radio'>
+                          <input
+                            type='radio'
+                            name={`status-${waterPoint.id}`}
+                            value='BROKEN'
+                            checked={reportStatus === 'BROKEN'}
+                            onChange={() => setReportStatus('BROKEN')}
+                          />
+                          BROKEN
+                        </label>
+                      </fieldset>
+
+                      <label htmlFor={`report-note-${waterPoint.id}`}>
+                        Note (optional)
+                      </label>
+                      <textarea
+                        id={`report-note-${waterPoint.id}`}
+                        maxLength={500}
+                        rows={3}
+                        value={note}
+                        onChange={(event) => setNote(event.target.value)}
+                      />
+
+                      <div className='dashboard-report-form__actions'>
+                        <button type='submit' disabled={submitting}>
+                          {submitting ? 'Submitting...' : 'Submit report'}
+                        </button>
+                        <button
+                          type='button'
+                          className='dashboard__button dashboard__button--secondary'
+                          onClick={() => setReportingId(null)}
+                          disabled={submitting}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  {historyId === waterPoint.id && (
+                    <section className='dashboard-history'>
+                      <h3>Last 20 reports</h3>
+                      {historyLoading ? (
+                        <p>Loading history...</p>
+                      ) : historyError ? (
+                        <p role='alert' className='error'>
+                          {historyError}
+                        </p>
+                      ) : history.length === 0 ? (
+                        <p>No reports yet.</p>
+                      ) : (
+                        <ul className='dashboard-history__list'>
+                          {history.map((report) => (
+                            <li
+                              key={report.id}
+                              className='dashboard-history__item'
+                            >
+                              <div className='dashboard-history__meta'>
+                                <span
+                                  className={`dashboard-history__status dashboard-history__status--${report.status.toLowerCase()}`}
+                                >
+                                  {report.status}
+                                </span>
+                                <span>{timeAgo(report.createdAt)}</span>
+                              </div>
+                              {report.note && (
+                                <p className='dashboard-history__note'>
+                                  {report.note}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </section>
+                  )}
+                </article>
+              )
+            })}
+          </section>
+        </>
       )}
     </div>
   )
