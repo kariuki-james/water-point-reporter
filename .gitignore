@@ -7,7 +7,6 @@ build/
 
 # environment files — NEVER commit these
 .env
-.env.*
 
 # Prisma generated client (regenerated during build)
 /api/node_modules/.prisma/
