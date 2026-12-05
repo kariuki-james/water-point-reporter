@@ -12,9 +12,14 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import {
+  CurrentUser,
+  type AuthenticatedUser,
+} from '../auth/current-user.decorator';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { Role } from '../generated/prisma/client';
+import { CreateReportDto } from './dto/create-report.dto';
 import { CreateWaterPointDto } from './dto/create-water-point.dto';
 import { UpdateWaterPointDto } from './dto/update-water-point.dto';
 import { WaterPointsService } from './water-points.service';
@@ -32,6 +37,20 @@ export class WaterPointsController {
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.waterPointsService.findOne(id);
+  }
+
+  @Get(':id/reports')
+  findReports(@Param('id', ParseIntPipe) id: number) {
+    return this.waterPointsService.findReports(id);
+  }
+
+  @Post(':id/reports')
+  createReport(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: CreateReportDto,
+  ) {
+    return this.waterPointsService.createReport(id, user.userId, dto);
   }
 
   @Post()

@@ -5,6 +5,7 @@ import type {
   WaterStatus,
 } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { CreateReportDto } from './dto/create-report.dto';
 import { CreateWaterPointDto } from './dto/create-water-point.dto';
 import { UpdateWaterPointDto } from './dto/update-water-point.dto';
 
@@ -74,6 +75,38 @@ export class WaterPointsService {
     }
 
     return this.toResponse(waterPoint, waterPoint.reports[0] ?? null);
+  }
+
+  async findReports(waterPointId: number): Promise<Report[]> {
+    return this.prisma.report.findMany({
+      where: { waterPointId },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: 20,
+    });
+  }
+
+  async createReport(
+    waterPointId: number,
+    userId: number,
+    dto: CreateReportDto,
+  ): Promise<Report> {
+    const waterPoint = await this.prisma.waterPoint.findUnique({
+      where: { id: waterPointId },
+      select: { id: true },
+    });
+
+    if (!waterPoint) {
+      throw new NotFoundException(`Water point ${waterPointId} not found`);
+    }
+
+    return this.prisma.report.create({
+      data: {
+        waterPointId,
+        userId,
+        status: dto.status,
+        note: dto.note ?? null,
+      },
+    });
   }
 
   async create(dto: CreateWaterPointDto): Promise<WaterPointResponse> {
