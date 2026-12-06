@@ -4,10 +4,10 @@ A full-stack web app for tracking whether community water points in Kenya are wo
 
 ## Live URLs
 
-| Service  | URL                          |
-| -------- | ---------------------------- |
-| Frontend | `<PASTE VERCEL URL HERE>`    |
-| Backend  | `<PASTE RENDER URL HERE>`    |
+| Service  | URL                                     |
+| -------- | --------------------------------------- |
+| Frontend | https://water-point-reporter.vercel.app |
+| Backend  | https://water-point-report.onrender.com |
 
 ## Screenshots
 

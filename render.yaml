@@ -6,22 +6,19 @@ services:
     plan: free
     rootDir: api
     # Prisma 7 requires explicit generate and build steps
-    buildCommand: npm install --production=false && npx prisma generate && npm run build
+    # Migrations run here because preDeployCommand is only available on paid plans.
+    buildCommand: npm install --production=false && npx prisma generate && npx prisma migrate deploy && npm run build
     # Standard NestJS production entry point
     startCommand: node dist/main.js
     envVars:
+      # Set the internal connection string for the wprdb_0llj database in the
+      # Render Dashboard. Kept out of source control because it contains credentials.
       - key: DATABASE_URL
-        fromDatabase:
-          name: plp-project
-          property: connectionString
+        sync: false
       - key: NODE_ENV
         value: production
       - key: JWT_SECRET
         generateValue: true
+      # Comma-separated allowlist; add Vercel preview origins here if needed.
       - key: CLIENT_ORIGIN
-        sync: false
-
-databases:
-  - name: plp-project
-    databaseName: wptdb
-    plan: free
+        value: https://water-point-reporter.vercel.app
