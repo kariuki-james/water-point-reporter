@@ -10,6 +10,8 @@ See the repository [README](../README.md) for setup and commands.
 npm install
 cp .env.example .env
 npx prisma migrate dev
+npx prisma generate
+npx prisma db seed   # optional: loads example data and demo users
 npm run start:dev
 ```
 
@@ -17,10 +19,7 @@ The API listens on `http://localhost:3000` by default.
 
 ## Current endpoints
 
-- `GET /` — health/greeting
-- `POST /auth/register` — create a community user and return a JWT
-- `POST /auth/login` — authenticate and return a JWT
-- `POST /water-points` — admin-only placeholder (returns `501`)
+See the [API Reference](../README.md#api-reference) in the root README for the full endpoint list. All `/water-points` routes require a JWT, and create, update, and delete require the `ADMIN` role.
 
 ## Tests
 
