@@ -1,6 +1,6 @@
 # Contributing to Water Point Reporter
 
-Water Point Reporter is a web application for tracking the operational status of community water points (boreholes, wells, and springs) in Kenya. Community members submit reports on whether a water point is working or broken, and the app calculates a confidence score based on report recency and volume. Administrators manage the directory of water points and can remove spam reports. The project is built with NestJS, Prisma 7, PostgreSQL, and a React + Vite frontend, and is aligned with UN Sustainable Development Goal 6: Clean Water and Sanitation.
+Water Point Reporter is a web application for tracking the operational status of community water points (boreholes, wells, and springs) in Kenya. Community members submit reports on whether a water point is working or broken, and the app calculates a confidence score based on report recency and volume. Administrators manage the directory of water points. The project is built with NestJS, Prisma 7, PostgreSQL, and a React + Vite frontend, and is aligned with UN Sustainable Development Goal 6: Clean Water and Sanitation.
 
 ---
 
@@ -123,13 +123,14 @@ A PR that adds behaviour without a test for the risky part will be asked to add 
 - Required variables:
   - `api/.env`: `DATABASE_URL`, `JWT_SECRET`
   - `client/.env`: `VITE_API_URL`
+- Optional API variables: `PORT` (defaults to `3000`) and `CLIENT_ORIGIN` (a comma-separated allowlist, defaults to `http://localhost:5173`).
 - If you add a new environment variable, add it to the relevant `.env.example` and document it in `README.md`.
 
 ---
 
 ## 7. Deployment Checklist
 
-- [ ] `npx prisma generate` is in the build command
+- [ ] `npx prisma generate` runs during the build (via `prebuild` or the Render build command)
 - [ ] `npx prisma migrate deploy` runs before `node dist/main.js` — **never** `migrate dev` against production
 - [ ] `VITE_API_URL` points at the live backend
 - [ ] CORS `origin` allows the live frontend URL

@@ -163,6 +163,32 @@ describe('Water points + reports (e2e)', () => {
     );
   });
 
+  it('rejects water-point updates by a COMMUNITY user', () => {
+    return request(app.getHttpServer())
+      .patch(`/water-points/${waterPointId}`)
+      .set('Authorization', `Bearer ${communityToken}`)
+      .send({ name: `E2E Forbidden Update ${stamp}` })
+      .expect(403);
+  });
+
+  it('allows water-point updates by an ADMIN user', async () => {
+    const name = `E2E Updated Water Point ${stamp}`;
+    const response = await request(app.getHttpServer())
+      .patch(`/water-points/${waterPointId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name, ward: 'Updated Ward' })
+      .expect(200);
+
+    expect(response.body).toMatchObject({
+      id: waterPointId,
+      name,
+      ward: 'Updated Ward',
+      type: validWaterPoint.type,
+      latitude: validWaterPoint.latitude,
+      longitude: validWaterPoint.longitude,
+    });
+  });
+
   it('rejects water-point deletion by a COMMUNITY user', () => {
     return request(app.getHttpServer())
       .delete(`/water-points/${waterPointId}`)
