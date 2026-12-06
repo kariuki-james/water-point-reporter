@@ -1,0 +1,44 @@
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  width: min(calc(100% - var(--spacing-xl)), 420px);
+  margin: clamp(2rem, 12vh, 6rem) auto var(--spacing-xl);
+  padding: var(--spacing-xl);
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+}
+
+.auth-form h1 {
+  margin: 0 0 var(--spacing-md);
+  font-size: 1.75rem;
+  text-align: center;
+}
+
+.auth-form label {
+  margin-top: var(--spacing-sm);
+}
+
+.auth-form .btn {
+  margin-top: var(--spacing-md);
+}
+
+.auth-form p {
+  margin: var(--spacing-sm) 0 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.auth-form .error {
+  text-align: left;
+}
+
+@media (max-width: 639px) {
+  .auth-form {
+    padding: var(--spacing-lg);
+  }
+}

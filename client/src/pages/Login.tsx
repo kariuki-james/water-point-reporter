@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { isAxiosError } from 'axios'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api'
+import '../css/app.css'
 import { useAuth } from '../useAuth'
 
 function errorMessage(error: unknown, fallback: string) {
@@ -36,7 +37,7 @@ export default function Login() {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className='auth-form' onSubmit={handleSubmit}>
       <h1>Log in</h1>
       {error && <p role='alert' className='error'>{error}</p>}
       <label htmlFor='login-email'>Email</label>
@@ -57,7 +58,7 @@ export default function Login() {
         onChange={(event) => setPassword(event.target.value)}
         required
       />
-      <button type='submit' disabled={submitting}>
+      <button type='submit' className='btn btn-primary' disabled={submitting}>
         {submitting ? 'Logging in...' : 'Log in'}
       </button>
       <p>

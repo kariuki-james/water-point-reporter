@@ -8,6 +8,17 @@
       name="description"
       content="Report the status of community water points."
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          document.documentElement.dataset.theme =
+            saved === 'light' ? 'light' : 'dark';
+        } catch (e) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
     <title>Water Point Reporter</title>
   </head>
   <body>

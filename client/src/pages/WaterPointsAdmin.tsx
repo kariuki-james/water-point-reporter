@@ -6,7 +6,7 @@ import {
 } from 'react'
 import { isAxiosError } from 'axios'
 import { api } from '../api'
-import './WaterPointsAdmin.css'
+import '../css/admin.css'
 
 type WaterPointType = 'borehole' | 'well' | 'spring'
 type ConfidenceTier = 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN'
@@ -181,16 +181,16 @@ export default function WaterPointsAdmin() {
 
   return (
     <div className='water-points-admin'>
-      <header className='water-points-admin__header'>
+      <header className='page-header water-points-admin__header'>
         <div>
           <h1>Manage Water Points</h1>
-          <p className='water-points-admin__subtitle'>
+          <p className='page-subtitle water-points-admin__subtitle'>
             Create, update and remove water points.
           </p>
         </div>
         <button
           type='button'
-          className='water-points-admin__primary'
+          className='btn btn-primary water-points-admin__primary'
           onClick={startCreate}
         >
           New Water Point
@@ -280,7 +280,11 @@ export default function WaterPointsAdmin() {
             </div>
 
             <div className='water-points-form__actions'>
-              <button type='submit' disabled={saving}>
+              <button
+                type='submit'
+                className='btn btn-primary'
+                disabled={saving}
+              >
                 {saving
                   ? 'Saving...'
                   : editingId === null
@@ -289,7 +293,7 @@ export default function WaterPointsAdmin() {
               </button>
               <button
                 type='button'
-                className='water-points-admin__secondary'
+                className='btn btn-secondary'
                 onClick={closeForm}
                 disabled={saving}
               >
@@ -313,9 +317,9 @@ export default function WaterPointsAdmin() {
 
       <section className='water-points-admin__panel'>
         {loading ? (
-          <p>Loading water points...</p>
+          <p className='loading-state'>Loading water points...</p>
         ) : (
-          <div className='water-points-table-wrap'>
+          <div className='table-scroll'>
             <table className='water-points-table'>
               <thead>
                 <tr>
@@ -346,18 +350,24 @@ export default function WaterPointsAdmin() {
                       </span>
                     </td>
                     <td>{formatReportedAt(waterPoint.latestReportedAt)}</td>
-                    <td>{formatConfidence(waterPoint.confidence)}</td>
+                    <td>
+                      <span
+                        className={`badge badge-${waterPoint.confidence.tier.toLowerCase()}`}
+                      >
+                        {formatConfidence(waterPoint.confidence)}
+                      </span>
+                    </td>
                     <td className='water-points-table__actions'>
                       <button
                         type='button'
-                        className='water-points-admin__secondary'
+                        className='btn btn-secondary'
                         onClick={() => startEdit(waterPoint)}
                       >
                         Edit
                       </button>
                       <button
                         type='button'
-                        className='water-points-admin__danger'
+                        className='btn btn-danger'
                         onClick={() => void handleDelete(waterPoint)}
                         disabled={deletingId === waterPoint.id}
                       >
@@ -369,7 +379,7 @@ export default function WaterPointsAdmin() {
               </tbody>
             </table>
             {waterPoints.length === 0 && (
-              <p className='water-points-admin__empty'>
+              <p className='empty-state water-points-admin__empty'>
                 No water points yet.
               </p>
             )}

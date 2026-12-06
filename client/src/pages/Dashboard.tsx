@@ -5,15 +5,12 @@ import {
   type FormEvent,
 } from 'react'
 import { isAxiosError } from 'axios'
-import { Link } from 'react-router-dom'
 import { api } from '../api'
 import WaterPointsMap, {
   type WaterPoint,
 } from '../components/WaterPointsMap'
-import { useRole } from '../hooks/useRole'
+import '../css/dashboard.css'
 import { timeAgo } from '../lib/timeAgo'
-import { useAuth } from '../useAuth'
-import './Dashboard.css'
 
 type ReportStatus = 'WORKING' | 'BROKEN'
 
@@ -38,34 +35,10 @@ function apiErrorMessage(error: unknown, fallback: string) {
   return Array.isArray(message) ? message.join(', ') : (message ?? fallback)
 }
 
-function emailFromToken(token: string | null): string | null {
-  if (!token) return null
-
-  try {
-    const payload = token.split('.')[1]
-    if (!payload) return null
-
-    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/')
-    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')
-    const decoded: unknown = JSON.parse(atob(padded))
-
-    if (typeof decoded !== 'object' || decoded === null) return null
-
-    const email = (decoded as Record<string, unknown>).email
-    return typeof email === 'string' ? email : null
-  } catch {
-    return null
-  }
-}
-
 function statusDotClass(status: ReportStatus | null) {
-  if (status === 'WORKING') {
-    return 'dashboard-card__dot dashboard-card__dot--working'
-  }
-  if (status === 'BROKEN') {
-    return 'dashboard-card__dot dashboard-card__dot--broken'
-  }
-  return 'dashboard-card__dot'
+  if (status === 'WORKING') return 'status-dot working'
+  if (status === 'BROKEN') return 'status-dot broken'
+  return 'status-dot unknown'
 }
 
 function focusWaterPoint(id: number) {
@@ -74,10 +47,6 @@ function focusWaterPoint(id: number) {
 }
 
 export default function Dashboard() {
-  const { token, logout } = useAuth()
-  const role = useRole()
-  const email = emailFromToken(token)
-
   const [waterPoints, setWaterPoints] = useState<WaterPoint[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -191,25 +160,11 @@ export default function Dashboard() {
 
   return (
     <div className='dashboard'>
-      <header className='dashboard__topbar'>
-        <div className='dashboard__heading'>
-          <h1>Water Point Reporter</h1>
-          {role === 'ADMIN' && (
-            <Link className='dashboard__admin-link' to='/admin/water-points'>
-              Manage Water Points
-            </Link>
-          )}
-        </div>
-        <div className='dashboard__user'>
-          <span className='dashboard__email'>{email ?? 'Signed in'}</span>
-          <button
-            type='button'
-            className='dashboard__button dashboard__button--secondary'
-            onClick={logout}
-          >
-            Log out
-          </button>
-        </div>
+      <header className='page-header'>
+        <h1>Water Point Reporter</h1>
+        <p className='page-subtitle'>
+          Report the status of community water points.
+        </p>
       </header>
 
       {loadError && (
@@ -219,15 +174,12 @@ export default function Dashboard() {
       )}
 
       {loading ? (
-        <p>Loading water points...</p>
+        <p className='loading-state'>Loading water points...</p>
       ) : waterPoints.length === 0 ? (
-        <p>No water points found.</p>
+        <p className='empty-state'>No water points found.</p>
       ) : (
         <>
-          <div
-            className='dashboard__map'
-            style={{ height: 400, width: '100%' }}
-          >
+          <div className='dashboard__map'>
             <WaterPointsMap
               points={waterPoints}
               onSelect={focusWaterPoint}
@@ -253,7 +205,7 @@ export default function Dashboard() {
                       </p>
                     </div>
                     <span
-                      className={`dashboard-card__confidence dashboard-card__confidence--${waterPoint.confidence.tier.toLowerCase()}`}
+                      className={`badge badge-${waterPoint.confidence.tier.toLowerCase()}`}
                     >
                       {waterPoint.confidence.tier}
                     </span>
@@ -286,14 +238,14 @@ export default function Dashboard() {
                   <div className='dashboard-card__actions'>
                     <button
                       type='button'
-                      className='dashboard__button'
+                      className='btn btn-primary'
                       onClick={() => openReportForm(waterPoint.id)}
                     >
                       Report status
                     </button>
                     <button
                       type='button'
-                      className='dashboard__button dashboard__button--secondary'
+                      className='btn btn-secondary'
                       onClick={() => toggleHistory(waterPoint.id)}
                     >
                       History
@@ -356,12 +308,16 @@ export default function Dashboard() {
                       />
 
                       <div className='dashboard-report-form__actions'>
-                        <button type='submit' disabled={submitting}>
+                        <button
+                          type='submit'
+                          className='btn btn-primary'
+                          disabled={submitting}
+                        >
                           {submitting ? 'Submitting...' : 'Submit report'}
                         </button>
                         <button
                           type='button'
-                          className='dashboard__button dashboard__button--secondary'
+                          className='btn btn-secondary'
                           onClick={() => setReportingId(null)}
                           disabled={submitting}
                         >
@@ -375,13 +331,13 @@ export default function Dashboard() {
                     <section className='dashboard-history'>
                       <h3>Last 20 reports</h3>
                       {historyLoading ? (
-                        <p>Loading history...</p>
+                        <p className='loading-state'>Loading history...</p>
                       ) : historyError ? (
                         <p role='alert' className='error'>
                           {historyError}
                         </p>
                       ) : history.length === 0 ? (
-                        <p>No reports yet.</p>
+                        <p className='empty-state'>No reports yet.</p>
                       ) : (
                         <ul className='dashboard-history__list'>
                           {history.map((report) => (

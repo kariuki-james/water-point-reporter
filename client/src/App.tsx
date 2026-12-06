@@ -1,6 +1,13 @@
 import type { ReactNode } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router-dom'
 import { AuthProvider } from './AuthProvider'
+import NavBar from './components/NavBar'
 import { useRole } from './hooks/useRole'
 import { useAuth } from './useAuth'
 import Dashboard from './pages/Dashboard'
@@ -18,10 +25,19 @@ function AdminOnly({ children }: { children: ReactNode }) {
   return role === 'ADMIN' ? <>{children}</> : <p>Not authorised</p>
 }
 
+function AppNavigation() {
+  const { pathname } = useLocation()
+  const showNavBar =
+    pathname === '/dashboard' || pathname === '/admin/water-points'
+
+  return showNavBar ? <NavBar /> : null
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <AppNavigation />
         <Routes>
           <Route path='/login' element={<Login />} />
           <Route path='/register' element={<Register />} />
