@@ -8,8 +8,15 @@ async function bootstrap() {
   const config = app.get(ConfigService);
 
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+
+  const configuredOrigins = config.get<string>('CLIENT_ORIGIN')?.trim();
+  const allowedOrigins = (configuredOrigins || 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
   app.enableCors({
-    origin: config.get<string>('CLIENT_ORIGIN') || 'http://localhost:5173',
+    origin: allowedOrigins,
     credentials: true,
   });
   app.enableShutdownHooks();
