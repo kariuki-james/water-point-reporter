@@ -1,0 +1,138 @@
+.water-points-admin {
+  width: min(1100px, calc(100% - var(--spacing-xl)));
+  margin: 0 auto;
+  padding: var(--spacing-lg) 0 var(--spacing-xl);
+  text-align: left;
+}
+
+.water-points-admin h2 {
+  margin: 0 0 var(--spacing-md);
+  font-size: 1.1rem;
+}
+
+.water-points-admin__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.water-points-admin__subtitle {
+  text-align: left;
+}
+
+.water-points-admin__panel {
+  margin-bottom: var(--spacing-md);
+  padding: var(--spacing-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.water-points-admin__primary {
+  flex-shrink: 0;
+}
+
+.water-points-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-sm) var(--spacing-md);
+  padding: 0;
+}
+
+.water-points-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.water-points-form__field label {
+  margin: 0;
+}
+
+.water-points-form__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-sm);
+}
+
+.water-points-admin .error {
+  margin-top: var(--spacing-md);
+  text-align: left;
+}
+
+.water-points-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.water-points-table th,
+.water-points-table td {
+  padding: 10px var(--spacing-sm);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.water-points-table th {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.water-points-table tbody tr:nth-child(even) {
+  background: var(--surface-alt);
+}
+
+.water-points-table__status {
+  display: inline-block;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--surface-alt);
+  border-radius: 999px;
+}
+
+.water-points-table__status--working {
+  color: var(--success-text);
+}
+
+.water-points-table__status--broken {
+  color: var(--danger-text);
+}
+
+.water-points-table__actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  white-space: nowrap;
+}
+
+.water-points-table__actions .btn {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: 0.85rem;
+}
+
+.water-points-admin__empty {
+  margin: var(--spacing-md) 0 0;
+  text-align: left;
+}
+
+@media (max-width: 639px) {
+  .water-points-admin {
+    width: calc(100% - var(--spacing-lg));
+  }
+
+  .water-points-admin__header {
+    flex-direction: column;
+  }
+
+  .water-points-form {
+    grid-template-columns: 1fr;
+  }
+}

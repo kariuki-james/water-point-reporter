@@ -1,7 +1,8 @@
 import { divIcon } from 'leaflet'
 import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet'
+import '../css/map.css'
+import { useTheme } from '../hooks/useTheme'
 import { timeAgo } from '../lib/timeAgo'
-import './WaterPointsMap.css'
 
 export type WaterPointStatus = 'WORKING' | 'BROKEN'
 export type ConfidenceTier = 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN'
@@ -51,20 +52,34 @@ function confidenceText(confidence: WaterPoint['confidence']) {
   return `${confidence.tier} (${score})`
 }
 
+const TILE_LAYERS = {
+  dark: {
+    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    attribution: '© OpenStreetMap contributors © CARTO',
+  },
+  light: {
+    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: '© OpenStreetMap contributors',
+  },
+} as const
+
 export function WaterPointsMap({
   points,
   onSelect,
 }: WaterPointsMapProps) {
+  const { theme } = useTheme()
+  const tiles = TILE_LAYERS[theme]
+
   return (
     <MapContainer
       center={NAIROBI_CENTER}
       zoom={11}
       className='water-points-map'
-      style={{ height: '100%', width: '100%' }}
     >
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url='https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+        key={theme}
+        attribution={tiles.attribution}
+        url={tiles.url}
       />
       {points.map((point) => (
         <Marker

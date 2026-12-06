@@ -1,0 +1,68 @@
+.water-points-map {
+  height: 100%;
+  width: 100%;
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+
+.water-points-map.leaflet-container {
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+}
+
+.water-point-marker {
+  background: none;
+  border: 0;
+}
+
+.water-point-popup {
+  min-width: 180px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.water-point-popup h3 {
+  margin: 0 0 var(--spacing-sm);
+  font-size: 1rem;
+}
+
+.water-point-popup p {
+  margin: var(--spacing-xs) 0;
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: var(--radius);
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  color: var(--text-muted);
+}
+
+.leaflet-container .leaflet-control-zoom a,
+.leaflet-container .leaflet-control-attribution {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.leaflet-container .leaflet-control-zoom a:hover {
+  background: var(--surface-alt);
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--primary);
+}
+
+.leaflet-container .leaflet-bar a {
+  border-bottom-color: var(--border);
+}
