@@ -15,7 +15,7 @@ The Render web service is managed by [`render.yaml`](./render.yaml). The Bluepri
 
 ### Steps
 
-1. In the Render Dashboard, open the `wprdb_0llj` database and copy its **internal** connection string. Use the internal URL when the API and database run in the same Render region and workspace.
+1. In the Render Dashboard, open the `wprdb_0llj` database and copy its **internal** connection string. Use the internal URL because the API and database run in the same Render region.
 2. Create or sync the Blueprint from `render.yaml` at the repository root. The Blueprint creates the web service with `rootDir: api`.
 3. The Blueprint build command is:
 
@@ -48,16 +48,6 @@ The Render web service is managed by [`render.yaml`](./render.yaml). The Bluepri
    ```
 
 6. Deploy the service and wait for the build, migrations, and service startup to complete.
-
-### Database connection troubleshooting
-
-`P1001: Can't reach database server` means Prisma could not open a TCP connection to the host in `DATABASE_URL`. It is not a CORS issue.
-
-- Confirm the host in the error belongs to `wprdb_0llj`. The production database used by this app is at `dpg-dcac1mbrjlhs739f96b0-a.oregon-postgres.render.com` externally; its internal host is `dpg-dcac1mbrjlhs739f96b0-a`. A different host such as `dpg-dca7v90jo6nc73afuq3g-a` belongs to another Render Postgres instance and should not be used.
-- `render.yaml` must not link `DATABASE_URL` with `fromDatabase`, or the next Blueprint sync will replace the manual value with the Blueprint database's URL.
-- Internal Render hostnames only resolve from Render services in the same region and workspace. From a local machine, use the external URL with `?sslmode=no-verify`.
-- If the database was deleted or expired, restore or recreate it and update `DATABASE_URL`. Render free databases expire after their retention period.
-- If the service and database are in different regions, use the external URL with `?sslmode=no-verify` or move the service to the database's region.
 
 ## Frontend (Vercel)
 
@@ -124,11 +114,11 @@ The Render web service is managed by [`render.yaml`](./render.yaml). The Bluepri
 - **Cause:** The Render build step did not run `npx prisma generate`, so the generated Prisma client was missing from the deployment artifact.
 - **Fix:** Added `npx prisma generate` to the build pipeline through the API's `prebuild` script and the Blueprint build command.
 
-### P1001: Can't reach database server
+### relation 'User' does not exist on login
 
-- **Symptom:** Login returned a 500 error and the build or runtime logs showed `P1001: Can't reach database server at dpg-dca7v90jo6nc73afuq3g-a:5432`.
-- **Cause:** The service was still linked to the Blueprint's `plp-project` / `wptdb` database, which was unreachable, instead of `wprdb_0llj`.
-- **Fix:** Removed the `fromDatabase` link from `render.yaml`, set `DATABASE_URL` with `sync: false`, and configured it in Render with the internal URL for `wprdb_0llj`. Migrations run in the build command so the schema is ready before startup.
+- **Symptom:** The API started, but login returned a 500 error and the frontend could not authenticate.
+- **Cause:** The Render service was connected to the Blueprint database (`wptdb`) while migrations had only been applied to `wprdb_0llj`. The service's database had no tables.
+- **Fix:** Point `DATABASE_URL` at `wprdb_0llj` and run `npx prisma migrate deploy` in the build command so every deploy applies pending migrations.
 
 ### CORS error on login from the deployed frontend
 
